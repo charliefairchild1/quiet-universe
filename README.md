@@ -1,5 +1,8 @@
 # The encephalization valley
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21436252.svg)](https://doi.org/10.5281/zenodo.21436252)
+
+
 **Why technological intelligence is a rare and unstable peak — a fitness-valley model.**
 C. D. Fairchild · preprint + interactive companion.
 
@@ -25,3 +28,6 @@ edge, not a discovery.
 
 ### License
 Text & figures: CC BY 4.0. Code (`model.py`): MIT.
+
+### Cite
+Fairchild, C. D. (2026). *The encephalization valley: why technological intelligence is a rare and unstable peak.* Zenodo. https://doi.org/10.5281/zenodo.21436252
