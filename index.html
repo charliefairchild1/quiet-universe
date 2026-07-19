@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Quiet Universe — brains, brawn & why intelligence is rare</title>
+<style>
+:root{--bg:#06070c;--panel:#0f1119;--panel2:#141826;--line:#232838;--ink:#e9ecf5;--mut:#8a90a6;--faint:#565d76;
+ --brawn:#e0704a;--brain:#5fb0e6;--pto:#e6b64a;--good:#5fcf8a;--star:#cfd6ff}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(900px 600px at 70% -10%,#101528,#06070c 70%) fixed;color:var(--ink);font:14.5px/1.6 -apple-system,BlinkMacSystemFont,system-ui,Segoe UI,Roboto;padding:0 0 60px}
+header{padding:18px 22px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px;font-family:Georgia,serif}h1 b{color:var(--pto)}
+.sub{color:var(--mut);font-size:12.5px;margin-top:5px;max-width:900px}
+.tabs{display:flex;gap:6px;padding:14px 22px 0;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:9px 14px;cursor:pointer;color:var(--mut);font-size:13.5px}
+.tab.on{background:var(--panel2);color:var(--ink);border-bottom-color:var(--panel2)}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+canvas{width:100%;display:block;border-radius:10px;background:#080a12;border:1px solid var(--line)}
+h2{font-family:Georgia,serif;font-size:1.3em;margin:0 0 6px}h2 em{color:var(--pto);font-style:italic}
+h3{font-size:1.02em;margin:14px 0 4px}
+p{color:#ccd2e2}b{color:#fff}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}
+label{color:var(--mut);font-size:12.5px;font-family:ui-monospace,monospace}
+input[type=range]{flex:1;min-width:130px;accent-color:var(--pto)}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer}
+button.go{background:linear-gradient(135deg,#3a63b0,#294a86);border-color:#3a63b0;font-weight:700}
+button.rev{background:linear-gradient(135deg,#b05a3a,#864229);border-color:#b05a3a;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--mut);margin-top:8px;font-family:ui-monospace,monospace}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
+.detail{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:120px}
+.detail .big{font-size:26px}
+.bars .b{display:flex;align-items:center;gap:8px;margin:4px 0;font-family:ui-monospace,monospace;font-size:11.5px}
+.bars .b .lab{width:88px;color:var(--mut)}
+.bars .b .track{flex:1;height:9px;background:#0a0d16;border-radius:6px;overflow:hidden}
+.bars .b .fill{height:100%}
+.stat{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:12.5px;color:var(--mut);padding:6px 0;border-bottom:1px solid var(--line)}
+.stat b{color:var(--ink)}
+.rubric{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.rubric{grid-template-columns:1fr}}
+.rub{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rub h4{margin:0 0 6px;font-size:13.5px}.rub .f{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--mut);display:flex;justify-content:space-between;padding:3px 0}
+.note{background:#0b1016;border:1px solid #22303f;border-radius:12px;padding:12px 14px;font-size:.92em;color:#bcd6e6;margin:12px 0}
+.warn{background:#160f0a;border:1px solid #4a3320;border-radius:12px;padding:12px 14px;font-size:.9em;color:#e6d3bf;margin:12px 0}
+.tag{display:inline-block;font-family:ui-monospace,monospace;font-size:11px;color:var(--pto);border:1px solid #4a3f1f;border-radius:20px;padding:2px 9px;margin:2px 5px 0 0}
+.hint{color:var(--faint);font-size:12px}
+.lead{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.lead{grid-template-columns:1fr}}
+.lrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.lrow .r{width:20px;color:var(--faint);font-family:ui-monospace,monospace}.lrow .v{margin-left:auto;font-family:ui-monospace,monospace;font-weight:700}
+</style></head>
+<body>
+<header>
+<h1>The <b>Quiet Universe</b></h1>
+<div class="sub">Every animal makes one bet: <b style="color:var(--brawn)">brawn</b> (pays off <i>now</i>) or <b style="color:var(--brain)">brains</b> (pays off much <i>later</i>, and costs dearly first). Evolution optimizes the immediate payoff, so it rarely climbs to intelligence — and it can fall back down. This may be why the sky looks empty.</div>
+</header>
+<div class="tabs">
+  <div class="tab on" data-t="ledger">① The Ledger</div>
+  <div class="tab" data-t="gamble">② The Gamble</div>
+  <div class="tab" data-t="trap">③ The Trap</div>
+  <div class="tab" data-t="koin">④ The Koin</div>
+  <div class="tab" data-t="silence">⑤ The Silence</div>
+</div>
+<div class="wrap">
+
+<!-- LEDGER -->
+<div id="ledger">
+  <div class="card">
+    <h2>How we grade <em>· so the numbers are honest</em></h2>
+    <p style="margin-top:0">Neither score is one thing like "size." Each is a <b>weighted composite</b>, 0–100. Click any creature below to see its exact breakdown.</p>
+    <div class="rubric">
+      <div class="rub"><h4 style="color:var(--brawn)">🪨 BRAWN — winning by force, now</h4>
+        <div class="f"><span>Body size / mass</span><b>40%</b></div>
+        <div class="f"><span>Weaponry & armor (teeth, claws, plate)</span><b>28%</b></div>
+        <div class="f"><span>Trophic dominance (apex ↔ prey)</span><b>18%</b></div>
+        <div class="f"><span>Speed / power</span><b>14%</b></div></div>
+      <div class="rub"><h4 style="color:var(--brain)">🧠 BRAIN — general problem-solving</h4>
+        <div class="f"><span>Encephalization (EQ, brain:body ratio)</span><b>60%</b></div>
+        <div class="f"><span>Behavioral flexibility (tools, learning)</span><b>25%</b></div>
+        <div class="f"><span>Sociality (culture, cooperation)</span><b>15%</b></div></div>
+    </div>
+    <div class="hint" style="margin-top:8px"><b>EQ</b> is the real backbone of "brain" — it's the standard measure biologists use (how big the brain is <i>relative to body size</i>), which is why a crow outscores a stegosaurus. <b>Cost</b> = the metabolic + developmental burden, which scales with the brain investment.</div>
+  </div>
+  <div class="card">
+    <h2>The ledger of life <em>· 500 million years</em></h2>
+    <p style="margin-top:0"><b style="color:var(--brawn)">Brawn</b> (x) vs <b style="color:var(--brain)">Brain</b> (y). Glowing rings = <b style="color:var(--good)">independent origins of high intelligence</b> that reached the edge and stalled. Drag time to rewind and watch the brain axis flatten to the floor.</p>
+    <canvas id="scatter" height="440"></canvas>
+    <div class="legend" id="eras"></div>
+    <div class="row"><label id="tlabel" style="width:150px">Time: present (0 mya)</label><input type="range" id="time" min="0" max="540" value="0"></div>
+    <div class="hint" id="maxbrain"></div>
+  </div>
+  <div class="card"><div class="detail" id="detail">Tap any creature to see its <b>grading breakdown</b> and the gap between what evolution rewarded (Elo/now) and what actually moved the trajectory (PTO/Koin).</div></div>
+</div>
+
+<!-- GAMBLE -->
+<div id="gamble" style="display:none">
+  <div class="card">
+    <h2>Why brains ever got pushed <em>· the gamble</em></h2>
+    <p style="margin-top:0">If brawn always wins the immediate game, why did any lineage ever pay for a brain? Because brawn only wins in a <b>predictable</b> world. A brain is a bet — restated in your own terms:</p>
+    <div class="stat"><span>Brawn</span><b>= betting on a <i>known, fixed</i> payoff. Low variance. Reliable — while the world holds still.</b></div>
+    <div class="stat"><span>Brains</span><b>= gambling <i>potential</i> on an <i>unknown, shifting</i> payoff. Ruinously costly up front; unbounded upside if it compounds.</b></div>
+    <p>You only make that gamble when the ground <b>stops holding still</b>. When climate swings wildly, when prey and rivals keep changing, when the game becomes <b>social</b> (an arms race of minds reading minds) — a fixed body is a fixed answer to a moving question, and a general-purpose problem-solver starts to earn its keep. This is real: the human brain tripled during the most violently fluctuating climate in East African history (<b>variability selection</b>). <b>Unpredictability is what pays the brain's premium.</b> In PTO terms: brawn transforms a stable potential efficiently; brains convert <i>uncertainty itself</i> into flexibility — worthless when nothing changes, decisive when everything does.</p>
+    <div class="note">Try it in tab ③: crank <b>Environmental variability</b> up and watch more lineages cross into intelligence — the shifting world erodes the brawn peak and rewards the gamble. Turn it down and the crossings dry up.</div>
+  </div>
+  <div class="card">
+    <h2>…and why selection shoves it back <em>· the reversion</em></h2>
+    <p style="margin-top:0">You're right to suspect it doesn't stay. A brain is <b>metabolically ruinous</b> (ours burns ~20% of our energy) and slow to build. The moment the payoff lapses — the world restabilizes, or the niche is secured — selection <b>strips the expensive organ back out</b>. This is not hypothetical:</p>
+    <p style="margin:6px 0">• <b>Human brains have shrunk ~10%</b> in the last ~20,000 years. • <b>Domesticated animals</b> (dogs, pigs) have smaller brains than their wild ancestors. • <b>Cave species</b> lose eyes and other costly organs within a few thousand generations. • Countless island lineages dwarf and simplify.</p>
+    <p>So intelligence isn't a summit you climb and stay on — it's a spike you can <b>roll back off of</b>. The only thing that locks the bet in is a <b>ratchet</b>: cumulative culture / technology that keeps the payoff permanently high, so the brain never stops earning. Exactly one lineage ever built that ratchet. Without it, brains are a phase, not a destination — the universe would keep <b>inventing</b> intelligence and keep <b>un-inventing</b> it.</p>
+    <div class="note">In tab ③, drop lineages onto the intelligence spike, then hit <b>“Stabilize the world”</b> — watch selection erode the payoff and slide them back down into brawn.</div>
+  </div>
+  <div class="card">
+    <h2>Why <em>us</em>? Brains instead of strength</h2>
+    <p style="margin-top:0">Our ancestors could never win the brawn game — a small, slow, clawless ape on a savanna full of lions. The strength peak was <b>already occupied and closed to us</b>, so more muscle bought almost nothing. That's the setup for every crossing: when you <i>can't</i> out-body the competition, the only open niche is the one nobody else is exploiting — <b>the cognitive one</b>.</p>
+    <p>Then a rare stack of enablers let our lineage cross the valley where octopus, crow and elephant all stalled:</p>
+    <p style="margin:6px 0">• <b>Hands.</b> Walking upright freed the forelimbs — the payoff shifted from teeth and claws to <b>tools and manipulation</b>, which reward brains directly.<br>• <b>Fire &amp; cooking.</b> Cooking pre-digests food, so the gut could shrink and hand its energy budget to the brain (the expensive-tissue trade). Fire literally <b>paid the brain's metabolic bill</b>.<br>• <b>The social game.</b> In tight groups the main threat and opportunity became <b>other minds</b> — an arms race of reading, cooperating, deceiving, teaching. Brains beget brains.<br>• <b>Language + culture = the ratchet.</b> Once knowledge could accumulate across generations, the brain bet finally <b>compounded</b> and locked shut behind us.</p>
+    <p><b>So it was never “brains over strength” as a choice — strength was a dead end <i>for us</i>, and a freak sequence of accidents made the brain gamble the only bet with an open payoff.</b> Remove any one enabler — the hands, the fire, the groups, the ratchet — and we'd most likely be one more clever animal stuck at the valley's edge, like all the others.</p>
+  </div>
+</div>
+
+<!-- TRAP -->
+<div id="trap" style="display:none">
+  <div class="card">
+    <h2>The greedy climb <em>· a rare peak</em></h2>
+    <p style="margin-top:0"><b style="color:var(--brawn)">Brawn</b> is a wide easy hill (immediate payoff). <b style="color:var(--brain)">Intelligence</b> is a tall spike behind a <b>deep valley</b> (brains cost enormously before they pay). Evolution is a <b>greedy hill-climber</b> — drop a lineage anywhere and it walks straight uphill.</p>
+    <canvas id="land" height="380"></canvas>
+    <div class="legend"><span>brawn → &nbsp; brain ↑ &nbsp;·&nbsp; bright = high fitness &nbsp;·&nbsp; <span style="color:var(--good)">green</span> reached intelligence · <span style="color:var(--brawn)">orange</span> stuck on brawn</span></div>
+    <div class="row">
+      <button class="go" id="drop">Drop 1 lineage</button>
+      <button id="mc">Run 1,000</button>
+      <button class="rev" id="stab">Stabilize the world ↓</button>
+      <span id="mcres" style="font-family:ui-monospace,monospace;color:var(--pto)"></span>
+    </div>
+    <div class="row"><label style="width:190px">Cost of brains (valley depth)</label><input type="range" id="cost" min="20" max="120" value="60"></div>
+    <div class="row"><label style="width:190px">Ultimate payoff of intelligence</label><input type="range" id="pay" min="60" max="300" value="200"></div>
+    <div class="row"><label style="width:190px">Environmental variability</label><input type="range" id="var" min="0" max="100" value="15"></div>
+    <div class="note" id="trapnote">Higher <b>variability</b> erodes the brawn peak and helps lineages cross. “Stabilize the world” drops the payoff and reverts intelligent lineages back to brawn.</div>
+  </div>
+</div>
+
+<!-- KOIN -->
+<div id="koin" style="display:none">
+  <div class="card">
+    <h2>The two ledgers <em>· Elo vs. Koin</em></h2>
+    <p style="margin-top:0">Same creatures, two rankings. <b style="color:var(--brawn)">Elo</b> = who dominated the local game (what selection actually pays out). <b style="color:var(--pto)">Koin</b> = the residual — who bent the biosphere's <i>trajectory</i> toward open-ended complexity (brain potential + genuine innovation: warm blood, flight, hands, culture). The mismatch <b>is</b> the whole thesis.</p>
+    <div class="lead">
+      <div><h3 style="color:var(--brawn)">🏆 Elo — local dominance</h3><div id="eloList"></div></div>
+      <div><h3 style="color:var(--pto)">✦ Koin — trajectory residual</h3><div id="koinList"></div></div>
+    </div>
+    <div class="note" id="koinnote"></div>
+  </div>
+</div>
+
+<!-- SILENCE -->
+<div id="silence" style="display:none">
+  <div class="card">
+    <h2>Why the sky is silent</h2>
+    <div class="stat"><span>Brawn</span><b>= the Elo / positional play — win the local game now</b></div>
+    <div class="stat"><span>Intelligence</span><b>= the Koin / PTO / residual play — bend the trajectory later</b></div>
+    <div class="stat"><span>Evolution</span><b>= a greedy local optimizer of immediate payoff, that can also reverse</b></div>
+    <p>Selection follows the gradient of <b>right-now fitness</b>. Brains are a trajectory investment: high potential, but the transformation lags hundreds of millions of years while the dissipation — a ravenous organ, a long fragile childhood, a weak body — is paid <b>up front</b>. So intelligence has a deeply negative short-term PTO score and a huge long-term one, and selection only ever sees the short term — <b>and it un-invents brains whenever the payoff lapses.</b> Intelligence keeps appearing and keeps not taking off; exactly one lineage, once, crossed the valley far enough and built a culture-ratchet to lock the bet in.</p>
+  </div>
+  <div class="card">
+    <h2>Where this filter sits <em>· the great-filter stack</em></h2>
+    <p style="margin-top:0">Getting a radio-capable civilization from a lifeless-but-habitable world means clearing a chain of unlikely steps. Dial each one and watch the odds per world.</p>
+    <div class="row"><label style="width:230px">① Life ever starts (abiogenesis)</label><input type="range" class="gf" id="gf0" min="1" max="100" value="50"><b class="gfv" data-for="gf0"></b></div>
+    <div class="row"><label style="width:230px">② Simple → complex (eukaryotic) cell</label><input type="range" class="gf" id="gf1" min="1" max="100" value="10"><b class="gfv" data-for="gf1"></b></div>
+    <div class="row"><label style="width:230px">③ Multicellular, large bodies</label><input type="range" class="gf" id="gf2" min="1" max="100" value="40"><b class="gfv" data-for="gf2"></b></div>
+    <div class="row"><label style="width:230px">④ <b style="color:var(--brain)">Crossing the brains-valley</b> (this app)</label><input type="range" class="gf" id="gf3" min="1" max="100" value="3"><b class="gfv" data-for="gf3"></b></div>
+    <div class="row"><label style="width:230px">⑤ Surviving long enough to signal</label><input type="range" class="gf" id="gf4" min="1" max="100" value="30"><b class="gfv" data-for="gf4"></b></div>
+    <div class="note" style="text-align:center;font-size:1.05em" id="gfout"></div>
+    <p class="hint">Step ④ is the one this whole app is about — and even at a generous 3% it's often the tightest link in the chain. Set it to the ~0.1% the simulation suggests and the galaxy goes quiet on its own.</p>
+  </div>
+  <div class="card">
+    <h2>The convergence clue</h2>
+    <p style="margin-top:0">High intelligence isn't a freak one-off — it evolved <b>independently at least five times</b>: octopus, corvids, dolphins, elephants, and the great apes. Each reached the <b>edge</b> of the valley; <b>none but one crossed it.</b> That pattern is the tell: intelligence is <b>reachable but not crossable</b> under greedy selection. Life keeps knocking on the door and keeps getting shoved back into brawn.</p>
+  </div>
+  <div class="card">
+    <div class="warn"><b>Honest caveats — this is an argument, not a proof.</b> The sub-scores are informed estimates, not measured fitnesses. "Intelligence" here means <i>cumulative-technological</i> intelligence, not cleverness (crows are clever). Other great filters may dominate (abiogenesis, eukaryotes, self-destruction). And greedy selection <i>does</i> occasionally cross valleys — that's why we exist. The only claim is that the <b>shape of the payoff</b> — immediate brawn vs. deferred, costly, reversible brains — makes intelligence a rare, unstable peak, which is a real and sufficient reason for a quiet sky.</div>
+  </div>
+</div>
+
+</div>
+<script>
+const ERAS=[["Cambrian","#7a5cff"],["Ord–Silurian","#4a8ce0"],["Devonian","#3fb0c0"],["Carb–Permian","#4fc07a"],
+ ["Triassic","#c0b84a"],["Jurassic","#e0954a"],["Cretaceous","#e0674a"],["Paleo–Neogene","#e04a7a"],["Quaternary","#d64ae0"]];
+// [name,emoji,era,mya, size,weapon,speed,trophic, eq,flex,social, innov, note]
+const A=[
+ ["Anomalocaris","🦐",0,520, 78,90,70,90, 8,10,6, 15,"Apex predator of life's first arms race — all weapon, no wit."],
+ ["Trilobite","🐛",0,520, 35,45,25,30, 6,8,10, 12,"Armored, thrived 270 My. A local optimum that never needed brains."],
+ ["Sea scorpion","🦂",1,430, 80,88,60,88, 9,12,8, 15,"Two-metre claws ruled the seas. Brawn, scaled up."],
+ ["Dunkleosteus","🐟",2,375, 95,95,60,95, 10,12,6, 15,"Guillotine jaws that bit through anything. Peak brawn."],
+ ["Meganeura","🦟",3,300, 55,40,85,55, 8,15,10, 20,"70cm dragonfly — oxygen let bodies balloon; brains stayed tiny."],
+ ["Dimetrodon","🦎",3,295, 72,75,45,80, 12,16,10, 22,"Sail-backed hunter — a mammal ancestor still betting on body."],
+ ["Gorgonopsid","🐆",3,260, 76,82,65,88, 18,24,15, 30,"Sabre-toothed proto-mammal. The brain bet quietly begins."],
+ ["Cynodont","🐀",4,240, 30,35,55,45, 34,42,30, 70,"Small, warm-blooded, alert — our ancestors chose brains + metabolism, and paid."],
+ ["Stegosaurus","🦕",5,152, 88,70,25,30, 4,6,10, 8,"Bus-sized body, golf-ball brain. The purest brawn play."],
+ ["Allosaurus","🦖",5,155, 85,90,70,92, 15,20,12, 15,"Big predator, walnut brain. Brawn kept winning."],
+ ["Archaeopteryx","🪶",5,150, 20,25,80,35, 30,38,20, 65,"Feathers and flight — a new trajectory, not more muscle."],
+ ["Triceratops","🦏",6,67, 90,88,40,35, 12,15,25, 12,"A living tank. Brawn as defence."],
+ ["Tyrannosaurus","🦖",6,68, 98,98,75,98, 22,28,18, 18,"The ultimate immediate payoff. Ruled — until a rock didn't care."],
+ ["Troodon","🦎",6,75, 35,45,80,60, 42,52,30, 40,"The brainiest dinosaur — and it went nowhere. Brains alone aren't enough."],
+ ["Early mammal","🐁",6,66, 15,20,70,25, 44,55,35, 60,"Tiny, nocturnal, brainy — surviving in the cracks under the giants."],
+ ["Crocodile","🐊",4,200, 85,90,55,90, 18,25,20, 10,"~200 My almost unchanged. Champion of 'good enough' — a local optimum incarnate."],
+ ["Ant colony","🐜",7,100, 20,40,40,55, 20,55,95, 55,"Not individual smarts but collective efficiency — another path, another peak."],
+ ["Octopus","🐙",7,30, 35,45,70,55, 60,80,20, 45,"Brilliant, tool-ish — but short-lived and solitary. Intelligence with no way to accumulate. A dead end."],
+ ["Corvid","🐦‍⬛",7,17, 15,25,75,35, 68,85,55, 48,"Tools, planning, grudges — intelligence keeps appearing, and keeps not taking off."],
+ ["Elephant","🐘",7,5, 98,80,45,55, 62,70,80, 42,"Brawn AND brain — but no hands, no fire. Smart, still stuck."],
+ ["Dolphin","🐬",7,5, 60,55,80,70, 72,82,85, 48,"Huge brain, rich culture — trapped in water, no technology."],
+ ["Chimpanzee","🐒",7,6, 48,55,65,60, 76,84,80, 62,"Tools, culture, politics — right at the edge of the valley."],
+ ["Homo erectus","🧍",8,1.9, 40,50,60,60, 84,90,85, 85,"Fire, hand-axes — the first lineage to start paying off the brain bet."],
+ ["Homo sapiens","🧠",8,0.3, 32,45,55,70, 96,100,98, 100,"Cumulative culture: the brain investment finally compounds — after half a billion years."],
+];
+const CONV=new Set(["Octopus","Corvid","Dolphin","Elephant","Chimpanzee"]);
+const BR=a=>Math.round(0.40*a[4]+0.28*a[5]+0.14*a[6]+0.18*a[7]);
+const BN=a=>Math.round(0.60*a[8]+0.25*a[9]+0.15*a[10]);
+const COST=a=>Math.round(BN(a)*0.55);
+const ELO=a=>Math.round(BR(a)*0.85+BN(a)*0.15-COST(a)*0.25);
+const KOIN=a=>Math.round(0.70*BN(a)+0.30*a[11]);
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+  ['ledger','gamble','trap','koin','silence'].forEach(id=>document.getElementById(id).style.display=id===t.dataset.t?'':'none');
+  if(t.dataset.t==='trap')drawLand(); if(t.dataset.t==='koin')drawKoin(); if(t.dataset.t==='ledger')drawScatter();
+});
+const dpr=Math.min(2,devicePixelRatio||1);
+
+// ---- scatter ----
+const sc=document.getElementById('scatter'), sx=sc.getContext('2d'); let pts=[], sel=null;
+document.getElementById('eras').innerHTML=ERAS.map(e=>`<span><i style="background:${e[1]}"></i>${e[0]}</span>`).join('');
+function drawScatter(){
+  const cutoff=+document.getElementById('time').value, w=sc.clientWidth,h=440;
+  sc.width=w*dpr;sc.height=h*dpr; sx.setTransform(dpr,0,0,dpr,0,0); sx.clearRect(0,0,w,h);
+  const mx=42,my=30, X=v=>mx+v/100*(w-mx-16), Y=v=>h-my-v/100*(h-my-24);
+  sx.strokeStyle='#161c28'; sx.fillStyle='#4a5372'; sx.font='10px ui-monospace';
+  for(let g=0;g<=100;g+=20){ sx.beginPath();sx.moveTo(X(g),Y(0));sx.lineTo(X(g),Y(100));sx.stroke(); sx.beginPath();sx.moveTo(X(0),Y(g));sx.lineTo(X(100),Y(g));sx.stroke(); sx.fillText(g,X(g)-6,h-14); sx.fillText(g,6,Y(g)+3); }
+  sx.fillStyle='#e0704a'; sx.fillText('BRAWN →',w-72,h-14);
+  sx.save();sx.translate(12,72);sx.rotate(-Math.PI/2);sx.fillStyle='#5fb0e6';sx.fillText('BRAIN →',0,0);sx.restore();
+  sx.strokeStyle='#e0704a55'; sx.lineWidth=2; sx.beginPath(); sx.moveTo(X(20),Y(14)); sx.lineTo(X(80),Y(14)); sx.stroke();
+  sx.fillStyle='#e0704a99'; sx.font='9px ui-monospace'; sx.fillText('selection pushes this way (cheap, immediate)',X(24),Y(14)-5);
+  pts=[]; let mb=0,mn='';
+  A.forEach(a=>{ if(a[3]<cutoff) return; const x=X(BR(a)),y=Y(BN(a)); if(BN(a)>mb){mb=BN(a);mn=a[0];}
+    pts.push({a,x,y});
+    if(CONV.has(a[0])){ sx.beginPath();sx.arc(x,y,15,0,7);sx.strokeStyle='#5fcf8a88';sx.lineWidth=2;sx.stroke(); }
+    sx.beginPath(); sx.arc(x,y,a===sel?13:9,0,7); sx.fillStyle=ERAS[a[2]][1]+(a===sel?'':'cc'); sx.fill();
+    if(a===sel){sx.strokeStyle='#fff';sx.lineWidth=2;sx.stroke();}
+    sx.font='15px serif'; sx.textAlign='center'; sx.fillText(a[1],x,y+5); sx.textAlign='left'; });
+  document.getElementById('maxbrain').innerHTML=`Highest brain visible: <b style="color:var(--brain)">${mn} (${mb})</b> · <span style="color:var(--good)">green rings</span> = 5 independent origins of high intelligence, all stalled at the edge.`;
+}
+sc.addEventListener('click',e=>{ const r=sc.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  let hit=null,bd=1e9; pts.forEach(p=>{const d=Math.hypot(p.x-mx,p.y-my); if(d<18&&d<bd){bd=d;hit=p.a;}});
+  if(hit){ sel=hit; drawScatter(); showDetail(hit); } });
+function bar(lab,v,c){ return `<div class="b"><span class="lab">${lab}</span><span class="track"><span class="fill" style="width:${v}%;background:${c}"></span></span><span style="width:26px;text-align:right">${v}</span></div>`; }
+function showDetail(a){
+  const elo=ELO(a),pto=KOIN(a),gap=pto-elo;
+  document.getElementById('detail').innerHTML=`
+    <div style="display:flex;gap:12px;align-items:center"><div class="big">${a[1]}</div><div><div style="font-weight:700;font-size:1.1em">${a[0]}</div><div class="hint">${ERAS[a[2]][0]} · ~${a[3]} mya${CONV.has(a[0])?' · <span style="color:var(--good)">reached the intelligence edge</span>':''}</div></div>
+      <div style="margin-left:auto;text-align:right"><div style="color:var(--brawn);font-family:ui-monospace">BRAWN ${BR(a)}</div><div style="color:var(--brain);font-family:ui-monospace">BRAIN ${BN(a)}</div></div></div>
+    <div class="rubric" style="margin-top:10px">
+      <div class="bars">${bar('size',a[4],'#e0704a')}${bar('weaponry',a[5],'#e0704a')}${bar('trophic',a[7],'#e0704a')}${bar('speed',a[6],'#e0704a')}</div>
+      <div class="bars">${bar('EQ (enceph.)',a[8],'#5fb0e6')}${bar('flexibility',a[9],'#5fb0e6')}${bar('sociality',a[10],'#5fb0e6')}${bar('innovation',a[11],'#e6b64a')}</div>
+    </div>
+    <div class="stat" style="margin-top:8px"><span>Elo / now (what selection rewards)</span><b style="color:#e0704a">${elo}</b></div>
+    <div class="stat"><span>Koin / trajectory residual</span><b style="color:var(--pto)">${pto}</b></div>
+    <div class="stat" style="border:0"><span>the gap evolution ignores</span><b style="color:${gap>0?'var(--good)':'var(--mut)'}">${gap>0?'+':''}${gap}</b></div>
+    <p style="margin:10px 0 0;font-size:.92em">${a[12]}</p>`;
+}
+
+// ---- the trap ----
+const ld=document.getElementById('land'), lx=ld.getContext('2d'); let walkers=[], landOverride=null;
+function P(){ return {cost:+document.getElementById('cost').value/100, pay:+document.getElementById('pay').value/100, v:+document.getElementById('var').value/100}; }
+function fit(bx,by,p){ const base=bx*(0.7-p.v*0.4), brain=by*(p.cost*(1-p.v*0.35)), intel=Math.max(0,(by-0.82))*5*p.pay, budget=Math.max(0,(bx+by-1))*0.7; return base-brain+intel-budget; }
+function climbFrom(bx,by,p){ for(let s=0;s<160;s++){ let best=fit(bx,by,p),nx=bx,ny=by; for(let k=0;k<8;k++){ const cx=Math.max(0,Math.min(1,bx+(Math.random()-.5)*0.12)),cy=Math.max(0,Math.min(1,by+(Math.random()-.5)*0.12)),f=fit(cx,cy,p); if(f>best){best=f;nx=cx;ny=cy;} } if(nx===bx&&ny===by)break; bx=nx;by=ny; } return {bx,by,intel:by>0.8}; }
+function climb(p){ return climbFrom(Math.random(), Math.random()*0.7, p); }
+function drawLand(){
+  const p=landOverride||P(), w=ld.clientWidth,h=380; ld.width=w*dpr;ld.height=h*dpr; lx.setTransform(dpr,0,0,dpr,0,0);
+  const N=60,cw=w/N,ch=h/N; let lo=9,hi=-9; const g=[];
+  for(let i=0;i<N;i++){g[i]=[];for(let j=0;j<N;j++){const f=fit(i/N,1-j/N,p);g[i][j]=f;lo=Math.min(lo,f);hi=Math.max(hi,f);}}
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){ const t=(g[i][j]-lo)/((hi-lo)||1); lx.fillStyle=`rgb(${Math.round(20+t*t*180)},${Math.round(30+t*150)},${Math.round(60+t*120)})`; lx.fillRect(i*cw,j*ch,cw+1,ch+1); }
+  lx.fillStyle='#e0704acc';lx.font='11px ui-monospace';lx.fillText('brawn peak ▸',w*0.62,h-10);
+  lx.fillStyle='#5fb0e6cc';lx.fillText('◂ intelligence spike',6,16);
+  walkers.forEach(wk=>{ lx.beginPath(); lx.arc(wk.bx*w,(1-wk.by)*h,4,0,7); lx.fillStyle=wk.intel?'#5fcf8a':'#e0704a'; lx.fill(); lx.strokeStyle='#000a';lx.stroke(); });
+}
+document.getElementById('drop').onclick=()=>{ landOverride=null; walkers.push(climb(P())); if(walkers.length>60)walkers.shift(); drawLand();
+  const n=walkers.filter(w=>w.intel).length; document.getElementById('mcres').textContent=`${walkers.length} lineages · ${n} reached intelligence`; };
+document.getElementById('mc').onclick=()=>{ landOverride=null; const p=P(); let intel=0; for(let i=0;i<1000;i++)if(climb(p).intel)intel++;
+  walkers=[]; for(let i=0;i<40;i++)walkers.push(climb(p)); drawLand(); const pct=intel/10;
+  document.getElementById('mcres').textContent=`${intel} of 1,000 reached intelligence (${pct.toFixed(1)}%)`;
+  document.getElementById('trapnote').innerHTML=`Under greedy selection, <b>${pct.toFixed(1)}%</b> crossed the valley — the other <b>${(100-pct).toFixed(1)}%</b> stuck on brawn. Deepen the valley or shrink the payoff and it collapses toward zero. <b>That collapse is a quiet universe.</b>`; };
+document.getElementById('stab').onclick=()=>{ // the reversion — collapse the payoff so intelligence stops being a peak, then watch brains bleed away
+  const p=P();
+  if(!walkers.some(w=>w.intel)){ for(let k=0;k<8;k++) walkers.push({bx:0.03+Math.random()*0.08, by:0.9+Math.random()*0.08, intel:true}); } // seed worlds that did reach it
+  const stable={cost:p.cost, pay:0.08, v:0.02};   // ratchet gone: the brain no longer earns its keep
+  landOverride=stable; drawLand();
+  document.getElementById('trapnote').innerHTML='<b>The world stabilizes… the payoff collapses…</b>';
+  let steps=0; const anim=setInterval(()=>{ steps++;
+    walkers=walkers.map(w=>{ if(!(w.intel||w._rev)) return w;      // only the intelligent lineages move
+      let best=fit(w.bx,w.by,stable),nx=w.bx,ny=w.by;
+      for(let k=0;k<12;k++){ const cx=Math.max(0,Math.min(1,w.bx+(Math.random()-.5)*0.14)),cy=Math.max(0,Math.min(1,w.by+(Math.random()-.5)*0.14)),f=fit(cx,cy,stable); if(f>best){best=f;nx=cx;ny=cy;} }
+      return {bx:nx,by:ny,intel:ny>0.8,_rev:true}; });
+    drawLand();
+    if(steps>=45){ clearInterval(anim); const rev=walkers.filter(w=>w._rev&&!w.intel).length;
+      document.getElementById('trapnote').innerHTML=`<b>The world stabilized and the payoff collapsed — so selection stripped the expensive brains back out.</b> ${rev} intelligent lineage(s) rolled back down to brawn. Intelligence is a spike you can fall <i>off</i> of; only a culture-ratchet keeps a lineage on it. <span class="hint">(nudge any slider to reset the world)</span>`; }
+  },35);
+};
+['cost','pay','var'].forEach(id=>document.getElementById(id).oninput=()=>{ landOverride=null; walkers=[]; drawLand(); document.getElementById('mcres').textContent=''; });
+
+// ---- koin ----
+function drawKoin(){
+  const byElo=[...A].sort((a,b)=>ELO(b)-ELO(a)), byKoin=[...A].sort((a,b)=>KOIN(b)-KOIN(a));
+  const row=(a,i,val,c)=>`<div class="lrow"><span class="r">${i+1}</span><span>${a[1]}</span><span>${a[0]}</span><span class="v" style="color:${c}">${val}</span></div>`;
+  document.getElementById('eloList').innerHTML=byElo.slice(0,10).map((a,i)=>row(a,i,ELO(a),'#e0704a')).join('');
+  document.getElementById('koinList').innerHTML=byKoin.slice(0,10).map((a,i)=>row(a,i,KOIN(a),'#e6b64a')).join('');
+  const eloTop=byElo[0][0], koinTop=byKoin[0][0], rexKoinRank=byKoin.findIndex(a=>a[0]==='Tyrannosaurus')+1;
+  document.getElementById('koinnote').innerHTML=`<b>${eloTop}</b> tops the Elo board (it dominated its moment) but T. rex sits only #${rexKoinRank} on Koin — it won everything and moved nothing. The Koin board is led by <b>${koinTop}</b> and the quiet innovators (cynodont, early mammal, archaeopteryx) — the ones who bent the trajectory while barely winning a fight. <b>Evolution pays out Elo, not Koin — which is exactly why brains lose.</b>`;
+}
+
+// ---- great filters ----
+function gf(){ const ids=['gf0','gf1','gf2','gf3','gf4']; let prod=1;
+  ids.forEach(id=>{ const v=+document.getElementById(id).value; prod*=v/100; document.querySelector(`.gfv[data-for="${id}"]`).textContent=v+'%'; });
+  const one=Math.round(1/prod); const out=document.getElementById('gfout');
+  out.innerHTML=`≈ <b style="color:var(--pto)">1 in ${one.toLocaleString()}</b> habitable worlds produces a signalling civilization`;
+}
+document.querySelectorAll('.gf').forEach(s=>s.oninput=gf);
+
+// init
+document.getElementById('time').oninput=function(){ document.getElementById('tlabel').textContent=this.value==0?'Time: present (0 mya)':'Time: '+this.value+' mya'; drawScatter(); };
+drawScatter(); gf();
+addEventListener('resize',()=>{ drawScatter(); if(document.getElementById('trap').style.display!=='none')drawLand(); });
+</script>
+</body></html>
